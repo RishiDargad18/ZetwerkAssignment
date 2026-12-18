@@ -1,0 +1,31 @@
+name: Verify storefront
+
+on: [push, pull_request]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+          cache: maven
+      - name: Run API, inventory and recommendation tests
+        run: sh mvnw -B -ntp clean verify
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+          cache: npm
+          cache-dependency-path: e2e/package-lock.json
+      - name: Run storefront tests in Chrome
+        run: |
+          npm ci --prefix e2e
+          npm test --prefix e2e
+      - name: Check Compose configuration
+        run: DB_PASSWORD=ci-only docker compose config --quiet

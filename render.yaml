@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: waymark-store
+    runtime: docker
+    region: singapore
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SECURE_COOKIE
+        value: "true"
+      - key: JAVA_TOOL_OPTIONS
+        value: "-XX:MaxRAMPercentage=60 -XX:+UseSerialGC"
+      - key: RENDER_DATABASE_URL
+        fromDatabase:
+          name: waymark-db
+          property: connectionString
+      - key: DB_USER
+        fromDatabase:
+          name: waymark-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: waymark-db
+          property: password
+databases:
+  - name: waymark-db
+    databaseName: waymark
+    user: waymark
+    postgresMajorVersion: "17"
+    plan: free
+    region: singapore
+    ipAllowList: []
